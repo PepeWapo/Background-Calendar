@@ -1,3 +1,4 @@
+using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
@@ -15,6 +16,7 @@ internal sealed class BandejaPopover : PopoverBase
 {
     private const int Columnas = 5;
     private static readonly TimeSpan IntervaloDeVigilancia = TimeSpan.FromMilliseconds(25);
+    private static readonly TimeSpan IntervaloEnReposo = TimeSpan.FromMilliseconds(50);
 
     private int _turno;
 
@@ -80,15 +82,50 @@ internal sealed class BandejaPopover : PopoverBase
         await BandejaDelSistema.Click(icono, derecho, ventana);
         vigia.Empezar();
 
+        var intervalo = IntervaloDeVigilancia;
         while (turno == _turno && !Cerrado)
         {
-            if (vigia.Mirar() == EstadoDelMenu.Cerrar)
+            var estado = vigia.Mirar();
+            if (estado == EstadoDelMenu.Cerrar)
             {
                 Cerrar();
                 return;
             }
 
-            await Task.Delay(IntervaloDeVigilancia);
+            if (estado == EstadoDelMenu.SinMenu)
+            {
+                // Con el foco de vuelta, alcanza con el cierre de siempre.
+                if (RecuperarFoco(ventana, vigia.HuboMenu))
+                {
+                    RetenerAbierto = false;
+                    return;
+                }
+
+                vigia.Reposar();
+                intervalo = IntervaloEnReposo;
+            }
+
+            await Task.Delay(intervalo);
         }
     }
+
+    /// <remarks>
+    /// Si no apareció ningún menú y el foco se fue, no se lo pide: puede haberse
+    /// abierto un panel del sistema (no se detectan como ventanas nuevas) y
+    /// pedirlo lo cerraría.
+    /// </remarks>
+    private bool RecuperarFoco(IntPtr ventana, bool huboMenu)
+    {
+        if (GetForegroundWindow() == ventana)
+            return true;
+
+        if (!huboMenu)
+            return false;
+
+        Activate();
+        return GetForegroundWindow() == ventana;
+    }
+
+    [DllImport("user32.dll")]
+    private static extern IntPtr GetForegroundWindow();
 }

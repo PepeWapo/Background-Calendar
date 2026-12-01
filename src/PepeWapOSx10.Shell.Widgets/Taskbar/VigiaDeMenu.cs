@@ -9,6 +9,12 @@ internal enum EstadoDelMenu
     /// <summary>Seguir abierta.</summary>
     Esperar,
 
+    /// <summary>
+    /// No hay menú que seguir (se descartó sin elegir, o no apareció): seguir
+    /// abierta, pero dejar de comparar ventanas.
+    /// </summary>
+    SinMenu,
+
     /// <summary>Se eligió algo, se clickeó afuera o se abrió una ventana.</summary>
     Cerrar,
 }
@@ -43,6 +49,7 @@ internal sealed class VigiaDeMenu
     private bool _ultimoClickEnElMenu;
     private bool _clickAfuera;
     private DateTime? _soltadoAfueraDesde;
+    private IntPtr? _alFrenteEnReposo;
 
     /// <summary>Se crea antes del click: toma las ventanas que ya estaban.</summary>
     public VigiaDeMenu(IntPtr bandeja)
@@ -51,12 +58,30 @@ internal sealed class VigiaDeMenu
         _previas = [.. Visibles()];
     }
 
+    /// <summary>Si en respuesta al click llegó a verse algún menú.</summary>
+    public bool HuboMenu => _procesosDelMenu.Count > 0;
+
     /// <summary>Se llama apenas enviado el click, antes del primer <see cref="Mirar"/>.</summary>
     public void Empezar() => _inicio = DateTime.UtcNow;
+
+    /// <summary>
+    /// Deja de buscar el menú: desde acá <see cref="Mirar"/> solo pide cerrar con
+    /// un click afuera o si otra ventana pasa al frente (Alt+Tab, por ejemplo).
+    /// </summary>
+    public void Reposar() => _alFrenteEnReposo = GetForegroundWindow();
 
     public EstadoDelMenu Mirar()
     {
         var ahora = DateTime.UtcNow;
+        if (_alFrenteEnReposo is { } alFrente)
+        {
+            var actual = GetForegroundWindow();
+            if (actual != alFrente && actual != _bandeja && actual != IntPtr.Zero)
+                return EstadoDelMenu.Cerrar;
+
+            return MirarClicks(ahora) ?? EstadoDelMenu.Esperar;
+        }
+
         var visibles = Visibles();
 
         foreach (var ventana in visibles)
@@ -76,6 +101,33 @@ internal sealed class VigiaDeMenu
             _procesosDelMenu.Add(proceso);
         }
 
+        if (MirarClicks(ahora) is { } porClick)
+            return porClick;
+
+        if (_menu.Count == 0)
+            return ahora - _inicio > PlazoDeAparicion ? EstadoDelMenu.SinMenu : EstadoDelMenu.Esperar;
+
+        if (_menu.Any(visibles.Contains))
+        {
+            _sinMenuDesde = null;
+            return EstadoDelMenu.Esperar;
+        }
+
+        // Un instante de gracia: al pasar de un menú a su submenú puede no
+        // haber ninguno visible.
+        _sinMenuDesde ??= ahora;
+        if (ahora - _sinMenuDesde < GraciaDeCierre)
+            return EstadoDelMenu.Esperar;
+
+        return _ultimoClickEnElMenu ? EstadoDelMenu.Cerrar : EstadoDelMenu.SinMenu;
+    }
+
+    /// <summary>
+    /// Anota dónde se apretó el último botón. Devuelve un estado solo si hubo un
+    /// click afuera de la bandeja y del menú.
+    /// </summary>
+    private EstadoDelMenu? MirarClicks(DateTime ahora)
+    {
         var hayBoton = BotonApretado(VK_LBUTTON) || BotonApretado(VK_RBUTTON);
         if (hayBoton && !_habiaBoton && GetCursorPos(out var cursor))
         {
@@ -98,23 +150,7 @@ internal sealed class VigiaDeMenu
             return ahora - _soltadoAfueraDesde < GraciaDeCierre ? EstadoDelMenu.Esperar : EstadoDelMenu.Cerrar;
         }
 
-        if (_menu.Count == 0 || _menu.Any(visibles.Contains))
-        {
-            _sinMenuDesde = null;
-            return EstadoDelMenu.Esperar;
-        }
-
-        // Un instante de gracia: al pasar de un menú a su submenú puede no
-        // haber ninguno visible.
-        _sinMenuDesde ??= ahora;
-        if (ahora - _sinMenuDesde < GraciaDeCierre)
-            return EstadoDelMenu.Esperar;
-
-        if (_ultimoClickEnElMenu)
-            return EstadoDelMenu.Cerrar;
-
-        _menu.Clear();
-        return EstadoDelMenu.Esperar;
+        return null;
     }
 
     private static List<IntPtr> Visibles()
@@ -172,6 +208,9 @@ internal sealed class VigiaDeMenu
 
     [DllImport("user32.dll")]
     private static extern short GetAsyncKeyState(int vKey);
+
+    [DllImport("user32.dll")]
+    private static extern IntPtr GetForegroundWindow();
 
     [DllImport("user32.dll")]
     private static extern bool GetCursorPos(out Punto lpPoint);
