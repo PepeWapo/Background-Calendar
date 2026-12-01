@@ -178,6 +178,12 @@ internal static class BandejaDelSistema
                 var ventanaDuenia = (IntPtr)BitConverter.ToInt64(datos, 0);
                 var hIcono = (IntPtr)BitConverter.ToInt64(datos, 24);
 
+                // Ícono fantasma: la app murió sin sacarlo. Explorer recién lo
+                // borra cuando el mouse le pasa por encima, y con la barra
+                // escondida eso no pasa nunca.
+                if (!IsWindow(ventanaDuenia))
+                    continue;
+
                 var texto = TextoDelBoton(toolbar, explorer, remoto, idComando);
                 if (string.IsNullOrWhiteSpace(texto))
                     texto = NombreDelProceso(ventanaDuenia);
@@ -285,6 +291,9 @@ internal static class BandejaDelSistema
 
     [DllImport("user32.dll")]
     private static extern IntPtr SendMessage(IntPtr hWnd, uint msg, int wParam, IntPtr lParam);
+
+    [DllImport("user32.dll")]
+    private static extern bool IsWindow(IntPtr hWnd);
 
     [DllImport("user32.dll")]
     private static extern IntPtr GetDlgItem(IntPtr hDlg, int nIDDlgItem);
