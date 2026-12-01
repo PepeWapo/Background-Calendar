@@ -438,15 +438,15 @@
     "semantic_hash": ""
   },
   "src/PepeWapOSx10.Shell.Widgets/Taskbar/BandejaDelSistema.cs": {
-    "mtime": 1796101976.6152568,
-    "seen": 1796102079.5074458,
-    "ast_hash": "39ca68e7fc60588ce97b676216a21baa",
+    "mtime": 1796104870.403389,
+    "seen": 1796105062.4239166,
+    "ast_hash": "f59680a109d6314cad31ce6695a17fc8",
     "semantic_hash": ""
   },
   "src/PepeWapOSx10.Shell.Widgets/Taskbar/BandejaPopover.cs": {
-    "mtime": 1794857919.804001,
-    "seen": 1794857926.0410304,
-    "ast_hash": "4b2291f7c3ad3f06af7c0738f376445f",
+    "mtime": 1796105230.8780572,
+    "seen": 1796105338.5675976,
+    "ast_hash": "b95d91bdeae9dce90ec1326b20185ca4",
     "semantic_hash": ""
   },
   "src/PepeWapOSx10.Shell.Widgets/Taskbar/ListaVentanasPopover.cs": {
@@ -462,9 +462,9 @@
     "semantic_hash": ""
   },
   "src/PepeWapOSx10.Shell.Widgets/Taskbar/PopoverBase.cs": {
-    "mtime": 1794857919.8050003,
-    "seen": 1794857926.0410304,
-    "ast_hash": "6ad6ed967cd919c3109f9ac58fad2e2d",
+    "mtime": 1796104742.9678745,
+    "seen": 1796105062.4239166,
+    "ast_hash": "a39f9d1c652d49851c05c4305073ad2f",
     "semantic_hash": ""
   },
   "src/PepeWapOSx10.Shell.Widgets/Taskbar/ProgramasAbiertos.cs": {
@@ -495,6 +495,12 @@
     "mtime": 1795649078.1871026,
     "seen": 1795649086.7961051,
     "ast_hash": "da89efb995750aff53cf6fba1d23c981",
+    "semantic_hash": ""
+  },
+  "src/PepeWapOSx10.Shell.Widgets/Taskbar/VigiaDeMenu.cs": {
+    "mtime": 1796105230.8860579,
+    "seen": 1796105338.5675976,
+    "ast_hash": "63bceb828721e4ea30d9e519467524b6",
     "semantic_hash": ""
   }
 }
