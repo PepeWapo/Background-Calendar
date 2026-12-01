@@ -30,7 +30,7 @@ internal sealed record IconoDeBandeja(string Texto, ImageSource? Icono, IntPtr T
 /// cambia el formato de wParam/lParam, y Explorer es el único que la sabe. En
 /// cambio se le simula el click al botón de la barra de Explorer y es él quien
 /// arma la notificación correcta — por eso la barra real tiene que seguir viva
-/// (hoy lo está: la taskbar propia convive con la de Windows).
+/// (escondida, pero viva).
 ///
 /// Es frágil por construcción: depende de la estructura interna de Windows 10.
 /// Si no encuentra algo, devuelve una lista vacía en vez de fallar.
@@ -56,8 +56,8 @@ internal static class BandejaDelSistema
     }
 
     /// <summary>
-    /// Hace un click de verdad (mueve el cursor, clickea y lo devuelve) sobre el
-    /// ícono de la bandeja real.
+    /// Hace un click de verdad sobre el ícono de la bandeja real y devuelve el
+    /// cursor a su lugar (salvo con el click derecho).
     /// </summary>
     /// <remarks>
     /// Se probó antes mandarle el click al <c>ToolbarWindow32</c> con
@@ -68,55 +68,60 @@ internal static class BandejaDelSistema
     /// versión del protocolo del ícono (<c>NOTIFYICON_VERSION_4</c> o no), que
     /// solo Explorer sabe. Un click físico lo resuelve él.
     ///
-    /// Los íconos del desborde solo existen en pantalla con su flyout abierto:
-    /// se lo abre antes (el mismo botón de la flecha que usaba la versión
-    /// anterior de la taskbar) y se espera a que aparezca. Por eso es
-    /// <c>async</c>.
+    /// Con la barra de Windows escondida (<see cref="BarraDeWindows"/>) el
+    /// desborde se muestra corrido de forma que el ícono quede bajo el cursor:
+    /// así el menú de la app se abre donde se hizo el click. Los íconos que
+    /// están en la barra misma siguen sin poder clickearse.
+    ///
+    /// Si en el punto no está la barra del ícono no se clickea: el click caería
+    /// sobre otra aplicación.
     /// </remarks>
     public static async Task Click(IconoDeBandeja icono, bool derecho)
     {
-        if (!icono.EnLaBarra)
-        {
-            AbrirDesborde();
-            await Task.Delay(300);
-        }
-
         var rect = RectDelBoton(icono);
-        if (rect is null)
+        if (rect is null || !GetCursorPos(out var anterior))
             return;
 
-        var punto = new Punto { X = (rect.Value.Left + rect.Value.Right) / 2, Y = (rect.Value.Top + rect.Value.Bottom) / 2 };
-        if (!ClientToScreen(icono.Toolbar, ref punto))
-            return;
+        var centro = new Punto { X = (rect.Value.Left + rect.Value.Right) / 2, Y = (rect.Value.Top + rect.Value.Bottom) / 2 };
+        var desborde = icono.EnLaBarra ? IntPtr.Zero : FindWindow("NotifyIconOverflowWindow", null);
 
-        GetCursorPos(out var anterior);
-        SetCursorPos(punto.X, punto.Y);
-        await Task.Delay(60);
+        try
+        {
+            if (desborde != IntPtr.Zero)
+                MostrarBajoElCursor(desborde, icono.Toolbar, centro, anterior);
 
-        mouse_event(derecho ? MOUSEEVENTF_RIGHTDOWN : MOUSEEVENTF_LEFTDOWN, 0, 0, 0, UIntPtr.Zero);
-        mouse_event(derecho ? MOUSEEVENTF_RIGHTUP : MOUSEEVENTF_LEFTUP, 0, 0, 0, UIntPtr.Zero);
+            await Task.Delay(60);
 
-        // El cursor vuelve a donde estaba, salvo que sea un click derecho: el
-        // menú que abre la app se posiciona donde esté el cursor al soltar.
-        await Task.Delay(120);
-        if (!derecho)
-            SetCursorPos(anterior.X, anterior.Y);
+            var punto = centro;
+            if (!ClientToScreen(icono.Toolbar, ref punto) || WindowFromPoint(punto) != icono.Toolbar)
+                return;
+
+            SetCursorPos(punto.X, punto.Y);
+            await Task.Delay(60);
+
+            mouse_event(derecho ? MOUSEEVENTF_RIGHTDOWN : MOUSEEVENTF_LEFTDOWN, 0, 0, 0, UIntPtr.Zero);
+            mouse_event(derecho ? MOUSEEVENTF_RIGHTUP : MOUSEEVENTF_LEFTUP, 0, 0, 0, UIntPtr.Zero);
+
+            // El cursor vuelve a donde estaba, salvo que sea un click derecho: el
+            // menú que abre la app se posiciona donde esté el cursor al soltar.
+            await Task.Delay(120);
+            if (!derecho)
+                SetCursorPos(anterior.X, anterior.Y);
+        }
+        finally
+        {
+            if (desborde != IntPtr.Zero)
+                ShowWindow(desborde, SW_HIDE);
+        }
     }
 
-    private static void AbrirDesborde()
+    private static void MostrarBajoElCursor(IntPtr desborde, IntPtr toolbar, Punto centro, Punto cursor)
     {
-        var barra = FindWindow("Shell_TrayWnd", null);
-        var notificacion = FindWindowEx(barra, IntPtr.Zero, "TrayNotifyWnd", null);
-        if (notificacion == IntPtr.Zero)
+        if (!ClientToScreen(toolbar, ref centro) || !GetWindowRect(desborde, out var ventana))
             return;
 
-        // 1502: id histórico del botón "Mostrar íconos ocultos" (Windows no lo
-        // documenta); si no está, el único "Button" que haya ahí.
-        var flecha = GetDlgItem(notificacion, 1502);
-        if (flecha == IntPtr.Zero)
-            flecha = FindWindowEx(notificacion, IntPtr.Zero, "Button", null);
-        if (flecha != IntPtr.Zero)
-            SendMessage(flecha, BM_CLICK, IntPtr.Zero, IntPtr.Zero);
+        SetWindowPos(desborde, HWND_TOPMOST, ventana.Left + cursor.X - centro.X, ventana.Top + cursor.Y - centro.Y,
+            0, 0, SWP_NOSIZE | SWP_NOACTIVATE | SWP_SHOWWINDOW);
     }
 
     // ===================== lectura =====================
@@ -296,7 +301,16 @@ internal static class BandejaDelSistema
     private static extern bool IsWindow(IntPtr hWnd);
 
     [DllImport("user32.dll")]
-    private static extern IntPtr GetDlgItem(IntPtr hDlg, int nIDDlgItem);
+    private static extern IntPtr WindowFromPoint(Punto point);
+
+    [DllImport("user32.dll")]
+    private static extern bool GetWindowRect(IntPtr hWnd, out Rectangulo lpRect);
+
+    [DllImport("user32.dll")]
+    private static extern bool SetWindowPos(IntPtr hWnd, IntPtr hWndInsertAfter, int x, int y, int cx, int cy, uint uFlags);
+
+    [DllImport("user32.dll")]
+    private static extern bool ShowWindow(IntPtr hWnd, int nCmdShow);
 
     [DllImport("user32.dll")]
     private static extern bool ClientToScreen(IntPtr hWnd, ref Punto lpPoint);
@@ -315,6 +329,12 @@ internal static class BandejaDelSistema
     {
         public int X;
         public int Y;
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    private struct Rectangulo
+    {
+        public int Left, Top, Right, Bottom;
     }
 
     [DllImport("user32.dll")]
@@ -341,7 +361,11 @@ internal static class BandejaDelSistema
     private const uint TB_GETBUTTONTEXTW = 0x044B;
     private const byte TBSTATE_HIDDEN = 0x08;
 
-    private const uint BM_CLICK = 0x00F5;
+    private static readonly IntPtr HWND_TOPMOST = -1;
+    private const uint SWP_NOSIZE = 0x0001;
+    private const uint SWP_NOACTIVATE = 0x0010;
+    private const uint SWP_SHOWWINDOW = 0x0040;
+    private const int SW_HIDE = 0;
     private const uint MOUSEEVENTF_LEFTDOWN = 0x0002;
     private const uint MOUSEEVENTF_LEFTUP = 0x0004;
     private const uint MOUSEEVENTF_RIGHTDOWN = 0x0008;
