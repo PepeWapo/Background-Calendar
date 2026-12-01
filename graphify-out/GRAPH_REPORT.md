@@ -1,22 +1,22 @@
 # Graph Report - AgendaDinamica  (2026-12-01)
 
 ## Corpus Check
-- 81 files · ~35,908 words
+- 81 files · ~36,013 words
 - Verdict: corpus is large enough that graph structure adds value.
 
 ## Summary
-- 1035 nodes · 2037 edges · 55 communities (38 shown, 17 thin omitted)
+- 1040 nodes · 2056 edges · 55 communities (40 shown, 15 thin omitted)
 - Extraction: 98% EXTRACTED · 2% INFERRED · 0% AMBIGUOUS · INFERRED: 47 edges (avg confidence: 0.8)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `61ff47f2`
+- Built from commit: `e4a058c6`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
 ## Community Hubs (Navigation)
-- MainWindow
-- MiniCalendario
+- Window
+- FormatoEspanol
 - IconRailWindow
 - VistaMes
 - PanelGuia
@@ -26,36 +26,36 @@
 - EspejoWallpaperWindow
 - VideoWallpaperWindow
 - Window
-- Window
+- IntPtr
 - Correr Agenda Dinámica
 - BarraDeWindows
 - BandejaDelSistema
 - ProgramasAbiertos
-- VistaDia
+- TaskbarWindow
 - PepeWapOSx10.Dominio.csproj
 - Background Calendar (PepeWapOSx10)
-- LineaDeTiempo
+- ScheduledBlock
 - AppsDeInicio
 - OrdenDeRieles
 - ResourceDictionary
 - PepeWapOSx10.Shell.Taskbar/Class1.cs
 - PepeWapOSx10.Shell.Iconos/Class1.cs
 - CLAUDE.md
-- VistaSemana
-- .Window_Closed
+- AccesosDirectos
+- Window
 - PopoverBase
 - Esqueleto
-- Window
+- App
 - DetectorDobleClick
 - MenuInicioPopover
-- .TabVista_Click
-- .Visibles
-- DockPanel
-- TaskbarWindow
-- .ObtenerDiasAsync
+- RoutedEventArgs
+- Window
+- IconRailItem
+- AccionesDeSistema
+- .Armar
 - AppDeInicio
-- AgendaCanvas
-- App
+- .MigrarYCargar
+- .GetImage
 - Paleta
 - byte
 - DllImport
@@ -74,16 +74,14 @@
 2. `PepeWapOSx10.Shell.Widgets` - 38 edges
 3. `Window` - 37 edges
 4. `ProgramasAbiertos` - 36 edges
-5. `MainWindow` - 31 edges
-6. `BandejaDelSistema` - 28 edges
+5. `BandejaDelSistema` - 34 edges
+6. `MainWindow` - 31 edges
 7. `TaskbarWindow` - 26 edges
 8. `AppsDeInicio` - 25 edges
 9. `VistaMes` - 25 edges
 10. `VideoWallpaperWindow` - 24 edges
 
 ## Surprising Connections (you probably didn't know these)
-- `Window` --references--> `MainWindow`  [EXTRACTED]
-  src/PepeWapOSx10.Shell.Widgets/MainWindow.xaml → src/PepeWapOSx10.Shell.Widgets/MainWindow.xaml.cs
 - `MainWindow` --references--> `MiniCalendario`  [EXTRACTED]
   src/PepeWapOSx10.Shell.Widgets/MainWindow.xaml.cs → src/PepeWapOSx10.Shell.Widgets/Agenda/MiniCalendario.cs
 - `MainWindow` --references--> `PanelGuia`  [EXTRACTED]
@@ -92,31 +90,33 @@
   src/PepeWapOSx10.Shell.Widgets/MainWindow.xaml.cs → src/PepeWapOSx10.Shell.Widgets/Agenda/RelojDigital.cs
 - `MainWindow` --references--> `VistaDia`  [EXTRACTED]
   src/PepeWapOSx10.Shell.Widgets/MainWindow.xaml.cs → src/PepeWapOSx10.Shell.Widgets/Agenda/VistaDia.cs
+- `MainWindow` --references--> `VistaMes`  [EXTRACTED]
+  src/PepeWapOSx10.Shell.Widgets/MainWindow.xaml.cs → src/PepeWapOSx10.Shell.Widgets/Agenda/VistaMes.cs
 
 ## Import Cycles
 - None detected.
 
-## Communities (55 total, 17 thin omitted)
+## Communities (55 total, 15 thin omitted)
 
-### Community 0 - "MainWindow"
-Cohesion: 0.14
-Nodes (11): bool, DateOnly, DispatcherTimer, MouseButtonEventArgs, RoutedEventArgs, Task, TimeSpan, MainWindow (+3 more)
+### Community 0 - "Window"
+Cohesion: 0.05
+Nodes (49): AgendaCanvas, AgendaHeaderGenerico, AgendaNavRow, AgendaSubtitleText, CalendarDaysGrid, CalendarMonthText, CalendarYearText, DiaFooterText (+41 more)
 
-### Community 1 - "MiniCalendario"
-Cohesion: 0.09
-Nodes (16): CultureInfo, DateOnly, SemanaIso, Action, bool, Border, DateOnly, double (+8 more)
+### Community 1 - "FormatoEspanol"
+Cohesion: 0.26
+Nodes (5): CultureInfo, DateOnly, DayOfWeek, string, FormatoEspanol
 
 ### Community 2 - "IconRailWindow"
-Cohesion: 0.06
-Nodes (34): Icono, Label, DragEventArgs, HashSet, MouseEventArgs, ObservableCollection, Point, ShFileInfo (+26 more)
+Cohesion: 0.18
+Nodes (9): DragEventArgs, MouseEventArgs, Point, IconosControl, bool, double, MouseButtonEventArgs, IconRailWindow (+1 more)
 
 ### Community 3 - "VistaMes"
-Cohesion: 0.15
-Nodes (15): DateTime, ScheduledBlock, Action, Border, DateOnly, double, FrameworkElement, Grid (+7 more)
+Cohesion: 0.16
+Nodes (13): Action, Border, DateOnly, double, FrameworkElement, Grid, int, IReadOnlyList (+5 more)
 
 ### Community 4 - "PanelGuia"
-Cohesion: 0.07
-Nodes (28): SqliteCommand, SqliteConnection, string, AgendaDbContext, DateOnly, IReadOnlyList, Task, SqliteTareaGuiaRepository (+20 more)
+Cohesion: 0.05
+Nodes (34): SqliteCommand, SqliteConnection, string, AgendaDbContext, DateOnly, DayOfWeek, IReadOnlyList, IReadOnlySet (+26 more)
 
 ### Community 5 - ".Empaquetar"
 Cohesion: 0.07
@@ -124,7 +124,7 @@ Nodes (40): End, Fin, HttpClient, Inicio, DateOnly, IReadOnlyList, string, Task 
 
 ### Community 6 - "PepeWapOSx10.Shell.Widgets"
 Cohesion: 0.07
-Nodes (16): PepeWapOSx10.Dominio, PepeWapOSx10.Shell.Widgets, PepeWapOSx10.Calendario, PepeWapOSx10.Datos, PepeWapOSx10.Dominio.Interfaces, PepeWapOSx10.Dominio.Modelos, DateOnly, DayOfWeek (+8 more)
+Nodes (21): PepeWapOSx10.Dominio, PepeWapOSx10.Shell.Widgets, PepeWapOSx10.Calendario, PepeWapOSx10.Datos, PepeWapOSx10.Dominio.Interfaces, PepeWapOSx10.Dominio.Modelos, DateOnly, SemanaIso (+13 more)
 
 ### Community 7 - "AnclajeEscritorio"
 Cohesion: 0.11
@@ -135,16 +135,16 @@ Cohesion: 0.11
 Nodes (19): DWM_THUMBNAIL_PROPERTIES, MonitorEnumProc, MONITORINFO, SIZE, bool, byte, DispatcherTimer, DllImport (+11 more)
 
 ### Community 9 - "VideoWallpaperWindow"
-Cohesion: 0.08
-Nodes (18): LibVLC, MediaPlayer, Random, Reproductor, Velo, Window, bool, DispatcherTimer (+10 more)
+Cohesion: 0.05
+Nodes (25): Application, PepeWapOSx10.App, LibVLC, MediaPlayer, Random, Application, App, Window (+17 more)
 
 ### Community 10 - "Window"
 Cohesion: 0.08
 Nodes (25): ActualWidth, IsDropDownOpen, Bg, CategoriaBox, ContentSite, ErrorText, PART_ContentHost, PART_EditableTextBox (+17 more)
 
-### Community 11 - "Window"
-Cohesion: 0.12
-Nodes (26): AgendaHeaderGenerico, AgendaNavRow, AgendaSubtitleText, CalendarDaysGrid, CalendarMonthText, CalendarYearText, DiaFooterText, DiaHeaderAnioText (+18 more)
+### Community 11 - "IntPtr"
+Cohesion: 0.25
+Nodes (7): CabeceraDeMapa, Guid, IShellItemImageFactory, MapaDeBits, BitmapSource, DllImport, IntPtr
 
 ### Community 12 - "Correr Agenda Dinámica"
 Cohesion: 0.25
@@ -155,16 +155,16 @@ Cohesion: 0.06
 Nodes (31): APPBARDATA, Dispatcher, IDisposable, LowLevelKeyboardProc, PowerModeChangedEventArgs, DispatcherTimer, EventArgs, TextBlock (+23 more)
 
 ### Community 14 - "BandejaDelSistema"
-Cohesion: 0.10
-Nodes (24): Bottom, byte, DllImport, EnLaBarra, IEnumerable, ImageSource, int, IntPtr (+16 more)
+Cohesion: 0.09
+Nodes (26): Bottom, byte, DllImport, EnLaBarra, IEnumerable, ImageSource, int, IntPtr (+18 more)
 
 ### Community 15 - "ProgramasAbiertos"
 Cohesion: 0.12
 Nodes (18): Icono, long, Nombre, byte, Dictionary, DllImport, EnumWindowsProc, ImageSource (+10 more)
 
-### Community 16 - "VistaDia"
-Cohesion: 0.14
-Nodes (14): MouseWheelEventArgs, Action, bool, Canvas, DateOnly, double, int, IReadOnlyList (+6 more)
+### Community 16 - "TaskbarWindow"
+Cohesion: 0.18
+Nodes (8): bool, Dictionary, DispatcherTimer, FrameworkElement, string, TimeSpan, UIElement, TaskbarWindow
 
 ### Community 17 - "PepeWapOSx10.Dominio.csproj"
 Cohesion: 0.10
@@ -174,13 +174,13 @@ Nodes (21): Ical.Net (5.2.3), LibVLCSharp (3.9.1), LibVLCSharp.WPF (3.9.1), Micr
 Cohesion: 0.29
 Nodes (6): Background Calendar (PepeWapOSx10), Configuración, Correrlo, Estado actual, Estructura de la solución, Requisitos
 
-### Community 19 - "LineaDeTiempo"
-Cohesion: 0.14
-Nodes (13): DiaCargado, Ellipse, Rectangle, BlockKind, Border, Brush, Canvas, DateTime (+5 more)
+### Community 19 - "ScheduledBlock"
+Cohesion: 0.05
+Nodes (44): DiaCargado, Ellipse, MouseWheelEventArgs, Rectangle, DateTime, BlockKind, ScheduledBlock, DateOnly (+36 more)
 
 ### Community 20 - "AppsDeInicio"
-Cohesion: 0.09
-Nodes (25): CabeceraDeMapa, GeneratedRegex, Guid, IShellItemImageFactory, MapaDeBits, PreserveSig, Regex, BitmapSource (+17 more)
+Cohesion: 0.15
+Nodes (15): GeneratedRegex, Regex, DateTime, Func, int, IReadOnlyList, string, Task (+7 more)
 
 ### Community 21 - "OrdenDeRieles"
 Cohesion: 0.23
@@ -190,77 +190,85 @@ Nodes (8): JsonDocument, JsonSerializerOptions, Reparto, IReadOnlySet, List, str
 Cohesion: 0.33
 Nodes (5): Bg, PART_Track, ResourceDictionary, Border, Track
 
-### Community 28 - "VistaSemana"
-Cohesion: 0.20
-Nodes (11): Action, Border, Canvas, DateOnly, double, Grid, IReadOnlyList, ScrollViewer (+3 more)
+### Community 28 - "AccesosDirectos"
+Cohesion: 0.21
+Nodes (10): ShFileInfo, SpecialFolder, BitmapSource, DllImport, int, IntPtr, string, uint (+2 more)
+
+### Community 29 - "Window"
+Cohesion: 0.18
+Nodes (10): Stroke, AppsEnEjecucion, Bg, IconoModoJuego, SeparadorDeApps, Window, Border, Rectangle (+2 more)
 
 ### Community 30 - "PopoverBase"
-Cohesion: 0.18
-Nodes (8): object, StackPanel, ListaVentanasPopover, bool, Border, double, FrameworkElement, PopoverBase
+Cohesion: 0.21
+Nodes (7): object, bool, Border, double, FrameworkElement, Func, PopoverBase
 
 ### Community 31 - "Esqueleto"
 Cohesion: 0.23
 Nodes (8): Border, Canvas, double, Grid, Panel, TimeSpan, UIElement, Esqueleto
 
-### Community 32 - "Window"
-Cohesion: 0.18
-Nodes (7): Application, PepeWapOSx10.App, Application, App, Window, MainWindow, Window
+### Community 32 - "App"
+Cohesion: 0.33
+Nodes (3): Application, App, StartupEventArgs
 
 ### Community 33 - "DetectorDobleClick"
 Cohesion: 0.13
 Nodes (12): Action, Button, DateTime, DllImport, FrameworkElement, Func, MouseButtonEventArgs, string (+4 more)
 
 ### Community 34 - "MenuInicioPopover"
-Cohesion: 0.24
-Nodes (7): int, ScrollViewer, StackPanel, TextBlock, UIElement, MenuInicioPopover, TextBox
+Cohesion: 0.19
+Nodes (9): Boton, int, List, ScrollViewer, StackPanel, TextBlock, UIElement, MenuInicioPopover (+1 more)
 
-### Community 35 - ".TabVista_Click"
-Cohesion: 0.60
-Nodes (4): TabDia, TabMes, TabSemana, ToggleButton
+### Community 35 - "RoutedEventArgs"
+Cohesion: 0.27
+Nodes (6): BotonBandeja, BotonExplorador, BotonMenuWindows, BotonModoJuego, RoutedEventArgs, Button
 
-### Community 37 - "DockPanel"
-Cohesion: 0.50
-Nodes (4): DiaPanel, MesPanel, SemanaPanel, DockPanel
+### Community 36 - "Window"
+Cohesion: 0.21
+Nodes (6): Icono, Label, Slot, Window, RoutedEventArgs, Border
 
-### Community 38 - "TaskbarWindow"
-Cohesion: 0.06
-Nodes (32): Stroke, byte, DllImport, int, IntPtr, uint, UIntPtr, AccionesDeSistema (+24 more)
+### Community 37 - "IconRailItem"
+Cohesion: 0.32
+Nodes (6): ObservableCollection, ImageSource, IconRailItem, IEnumerable, LadoEscritorio, RielesDeIconos
 
-### Community 39 - ".ObtenerDiasAsync"
-Cohesion: 0.43
-Nodes (4): DateOnly, IReadOnlyList, Task, IAgendaService
+### Community 38 - "AccionesDeSistema"
+Cohesion: 0.16
+Nodes (6): byte, DllImport, int, IntPtr, uint, AccionesDeSistema
+
+### Community 39 - ".Armar"
+Cohesion: 0.22
+Nodes (3): UIntPtr, StackPanel, ListaVentanasPopover
 
 ### Community 40 - "AppDeInicio"
-Cohesion: 0.23
+Cohesion: 0.21
 Nodes (5): ImageSource, AppDeInicio, Action, Button, Style
 
-### Community 41 - "AgendaCanvas"
-Cohesion: 0.67
-Nodes (3): AgendaCanvas, SemanaCanvas, Canvas
+### Community 41 - ".MigrarYCargar"
+Cohesion: 0.29
+Nodes (3): HashSet, IEnumerable, IEnumerable
 
-### Community 42 - "App"
-Cohesion: 0.40
-Nodes (3): Application, App, StartupEventArgs
+### Community 42 - ".GetImage"
+Cohesion: 0.50
+Nodes (3): PreserveSig, IShellItemImageFactory, Tamano
 
 ## Knowledge Gaps
 - **57 isolated node(s):** `Vista`, `Class1`, `Class1`, `ActualWidth`, `Border` (+52 more)
   These have ≤1 connection - possible missing edges or undocumented components.
-- **17 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **15 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `PepeWapOSx10.Shell.Widgets` connect `PepeWapOSx10.Shell.Widgets` to `MiniCalendario`, `IconRailWindow`, `DetectorDobleClick`, `TaskbarWindow`, `.ObtenerDiasAsync`, `EspejoWallpaperWindow`, `VideoWallpaperWindow`, `Window`, `Paleta`, `BarraDeWindows`, `BandejaDelSistema`, `ProgramasAbiertos`, `VistaDia`, `AppsDeInicio`, `OrdenDeRieles`, `PopoverBase`?**
-  _High betweenness centrality (0.336) - this node is a cross-community bridge._
-- **Why does `MainWindow` connect `MainWindow` to `Window`, `MiniCalendario`, `VistaMes`, `PanelGuia`, `.TabVista_Click`, `PepeWapOSx10.Shell.Widgets`, `Window`, `BarraDeWindows`, `VistaDia`, `VistaSemana`, `.Window_Closed`?**
-  _High betweenness centrality (0.273) - this node is a cross-community bridge._
-- **Why does `EscritorioShell` connect `BarraDeWindows` to `MainWindow`, `IconRailWindow`, `TaskbarWindow`, `AnclajeEscritorio`, `EspejoWallpaperWindow`, `VideoWallpaperWindow`?**
-  _High betweenness centrality (0.144) - this node is a cross-community bridge._
+- **Why does `PepeWapOSx10.Shell.Widgets` connect `PepeWapOSx10.Shell.Widgets` to `Window`, `FormatoEspanol`, `IconRailWindow`, `EspejoWallpaperWindow`, `VideoWallpaperWindow`, `Window`, `BarraDeWindows`, `BandejaDelSistema`, `ProgramasAbiertos`, `TaskbarWindow`, `ScheduledBlock`, `OrdenDeRieles`, `AccesosDirectos`, `PopoverBase`, `Esqueleto`, `App`, `DetectorDobleClick`, `MenuInicioPopover`, `IconRailItem`, `AccionesDeSistema`, `.Armar`, `AppDeInicio`, `Paleta`?**
+  _High betweenness centrality (0.337) - this node is a cross-community bridge._
+- **Why does `MainWindow` connect `Window` to `VistaMes`, `PanelGuia`, `PepeWapOSx10.Shell.Widgets`, `VideoWallpaperWindow`, `BarraDeWindows`, `ScheduledBlock`?**
+  _High betweenness centrality (0.238) - this node is a cross-community bridge._
+- **Why does `EscritorioShell` connect `BarraDeWindows` to `Window`, `IconRailWindow`, `AnclajeEscritorio`, `EspejoWallpaperWindow`, `VideoWallpaperWindow`, `TaskbarWindow`?**
+  _High betweenness centrality (0.182) - this node is a cross-community bridge._
 - **What connects `Vista`, `Class1`, `Class1` to the rest of the system?**
   _57 weakly-connected nodes found - possible documentation gaps or missing edges._
-- **Should `MainWindow` be split into smaller, more focused modules?**
-  _Cohesion score 0.14492753623188406 - nodes in this community are weakly interconnected._
-- **Should `MiniCalendario` be split into smaller, more focused modules?**
-  _Cohesion score 0.09475806451612903 - nodes in this community are weakly interconnected._
-- **Should `IconRailWindow` be split into smaller, more focused modules?**
-  _Cohesion score 0.05547785547785548 - nodes in this community are weakly interconnected._
+- **Should `Window` be split into smaller, more focused modules?**
+  _Cohesion score 0.0504828797190518 - nodes in this community are weakly interconnected._
+- **Should `PanelGuia` be split into smaller, more focused modules?**
+  _Cohesion score 0.054385964912280704 - nodes in this community are weakly interconnected._
+- **Should `.Empaquetar` be split into smaller, more focused modules?**
+  _Cohesion score 0.06610259122157588 - nodes in this community are weakly interconnected._
