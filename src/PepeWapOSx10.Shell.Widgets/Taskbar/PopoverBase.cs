@@ -31,6 +31,14 @@ internal abstract class PopoverBase : Window
     private readonly Border _raiz;
     private bool _cerrando;
 
+    /// <summary>
+    /// Mientras sea <c>true</c> el popover no se cierra al perder el foco: lo
+    /// cierra quien lo haya puesto.
+    /// </summary>
+    protected bool RetenerAbierto { get; set; }
+
+    protected bool Cerrado => _cerrando;
+
     protected PopoverBase(object clave, UIElement contenido)
     {
         _clave = clave;
@@ -58,9 +66,14 @@ internal abstract class PopoverBase : Window
         Content = _raiz;
 
         SourceInitialized += (_, _) => AnclajeEscritorio.OcultarDeAltTab(this);
-        Deactivated += (_, _) => Cerrar();
+        Deactivated += (_, _) =>
+        {
+            if (!RetenerAbierto)
+                Cerrar();
+        };
         Closed += (_, _) =>
         {
+            _cerrando = true;
             if (_abierto == this)
                 _abierto = null;
         };

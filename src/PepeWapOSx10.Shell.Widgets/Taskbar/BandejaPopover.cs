@@ -2,6 +2,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Input;
+using System.Windows.Interop;
 
 namespace PepeWapOSx10.Shell.Widgets;
 
@@ -13,12 +14,18 @@ namespace PepeWapOSx10.Shell.Widgets;
 internal sealed class BandejaPopover : PopoverBase
 {
     private const int Columnas = 5;
+    private static readonly TimeSpan IntervaloDeVigilancia = TimeSpan.FromMilliseconds(25);
 
-    public BandejaPopover() : base("bandeja", Armar())
+    private int _turno;
+
+    public BandejaPopover() : base("bandeja", new ContentControl { Focusable = false })
     {
+        // El contenido se arma acá y no en la llamada a la base porque los
+        // botones necesitan esta instancia.
+        ((ContentControl)((Border)Content).Child).Content = Armar();
     }
 
-    private static UIElement Armar()
+    private UIElement Armar()
     {
         var iconos = BandejaDelSistema.Leer();
         if (iconos.Count == 0)
@@ -44,9 +51,6 @@ internal sealed class BandejaPopover : PopoverBase
                 ToolTip = icono.Texto,
             };
 
-            // El popover se cierra después del click: el menú o ventana que la
-            // app abra en respuesta le roba el foco igual, pero si la app no
-            // abre nada tiene que cerrarse a mano.
             boton.Click += (_, _) => Reenviar(icono, derecho: false);
             boton.MouseRightButtonUp += (_, e) =>
             {
@@ -59,11 +63,32 @@ internal sealed class BandejaPopover : PopoverBase
         return grilla;
     }
 
-    private static void Reenviar(IconoDeBandeja icono, bool derecho)
+    /// <summary>
+    /// Reenvía el click y deja la bandeja abierta hasta que se elija algo en el
+    /// menú de la app (<see cref="VigiaDeMenu"/>).
+    /// </summary>
+    private async void Reenviar(IconoDeBandeja icono, bool derecho)
     {
-        // El click físico cae sobre la barra real y le saca el foco al popover,
-        // que se cierra solo; se cierra antes igual para no depender de eso.
-        CerrarAbierto();
-        _ = BandejaDelSistema.Click(icono, derecho);
+        // Otro click reemplaza al que se estaba siguiendo.
+        var turno = ++_turno;
+
+        // El click real y el menú de la app le sacan el foco al popover.
+        RetenerAbierto = true;
+
+        var ventana = new WindowInteropHelper(this).Handle;
+        var vigia = new VigiaDeMenu(ventana);
+        await BandejaDelSistema.Click(icono, derecho, ventana);
+        vigia.Empezar();
+
+        while (turno == _turno && !Cerrado)
+        {
+            if (vigia.Mirar() == EstadoDelMenu.Cerrar)
+            {
+                Cerrar();
+                return;
+            }
+
+            await Task.Delay(IntervaloDeVigilancia);
+        }
     }
 }

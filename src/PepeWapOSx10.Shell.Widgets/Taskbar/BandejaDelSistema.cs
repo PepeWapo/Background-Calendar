@@ -70,13 +70,17 @@ internal static class BandejaDelSistema
     ///
     /// Con la barra de Windows escondida (<see cref="BarraDeWindows"/>) el
     /// desborde se muestra corrido de forma que el ícono quede bajo el cursor:
-    /// así el menú de la app se abre donde se hizo el click. Los íconos que
-    /// están en la barra misma siguen sin poder clickearse.
+    /// así el menú de la app se abre donde se hizo el click. Para que no se vea
+    /// se lo deja casi transparente (con alfa cero dejaría pasar el click). Los
+    /// íconos que están en la barra misma siguen sin poder clickearse.
+    ///
+    /// La bandeja propia (<paramref name="encima"/>) sigue abierta y queda por
+    /// encima del desborde, así que mientras dura el click deja pasar el mouse.
     ///
     /// Si en el punto no está la barra del ícono no se clickea: el click caería
     /// sobre otra aplicación.
     /// </remarks>
-    public static async Task Click(IconoDeBandeja icono, bool derecho)
+    public static async Task Click(IconoDeBandeja icono, bool derecho, IntPtr encima)
     {
         var rect = RectDelBoton(icono);
         if (rect is null || !GetCursorPos(out var anterior))
@@ -85,10 +89,18 @@ internal static class BandejaDelSistema
         var centro = new Punto { X = (rect.Value.Left + rect.Value.Right) / 2, Y = (rect.Value.Top + rect.Value.Bottom) / 2 };
         var desborde = icono.EnLaBarra ? IntPtr.Zero : FindWindow("NotifyIconOverflowWindow", null);
 
+        var estiloOriginal = desborde != IntPtr.Zero ? GetWindowLongPtr(desborde, GWL_EXSTYLE) : IntPtr.Zero;
+        var estiloDeEncima = GetWindowLongPtr(encima, GWL_EXSTYLE);
+
         try
         {
+            SetWindowLongPtr(encima, GWL_EXSTYLE, (IntPtr)((long)estiloDeEncima | WS_EX_TRANSPARENT));
+
             if (desborde != IntPtr.Zero)
+            {
+                Transparentar(desborde, estiloOriginal);
                 MostrarBajoElCursor(desborde, icono.Toolbar, centro, anterior);
+            }
 
             await Task.Delay(60);
 
@@ -110,9 +122,22 @@ internal static class BandejaDelSistema
         }
         finally
         {
+            SetWindowLongPtr(encima, GWL_EXSTYLE, estiloDeEncima);
+
             if (desborde != IntPtr.Zero)
+            {
+                // El estilo se restaura ya escondido: si no, el panel de
+                // Windows quedaría invisible también fuera de la agenda.
                 ShowWindow(desborde, SW_HIDE);
+                SetWindowLongPtr(desborde, GWL_EXSTYLE, estiloOriginal);
+            }
         }
+    }
+
+    private static void Transparentar(IntPtr ventana, IntPtr estilo)
+    {
+        SetWindowLongPtr(ventana, GWL_EXSTYLE, (IntPtr)((long)estilo | WS_EX_LAYERED));
+        SetLayeredWindowAttributes(ventana, 0, AlfaCasiInvisible, LWA_ALPHA);
     }
 
     private static void MostrarBajoElCursor(IntPtr desborde, IntPtr toolbar, Punto centro, Punto cursor)
@@ -312,6 +337,15 @@ internal static class BandejaDelSistema
     [DllImport("user32.dll")]
     private static extern bool ShowWindow(IntPtr hWnd, int nCmdShow);
 
+    [DllImport("user32.dll", EntryPoint = "GetWindowLongPtrW")]
+    private static extern IntPtr GetWindowLongPtr(IntPtr hWnd, int nIndex);
+
+    [DllImport("user32.dll", EntryPoint = "SetWindowLongPtrW")]
+    private static extern IntPtr SetWindowLongPtr(IntPtr hWnd, int nIndex, IntPtr dwNewLong);
+
+    [DllImport("user32.dll")]
+    private static extern bool SetLayeredWindowAttributes(IntPtr hWnd, uint crKey, byte bAlpha, uint dwFlags);
+
     [DllImport("user32.dll")]
     private static extern bool ClientToScreen(IntPtr hWnd, ref Punto lpPoint);
 
@@ -366,6 +400,11 @@ internal static class BandejaDelSistema
     private const uint SWP_NOACTIVATE = 0x0010;
     private const uint SWP_SHOWWINDOW = 0x0040;
     private const int SW_HIDE = 0;
+    private const int GWL_EXSTYLE = -20;
+    private const long WS_EX_LAYERED = 0x00080000;
+    private const long WS_EX_TRANSPARENT = 0x00000020;
+    private const uint LWA_ALPHA = 0x2;
+    private const byte AlfaCasiInvisible = 1;
     private const uint MOUSEEVENTF_LEFTDOWN = 0x0002;
     private const uint MOUSEEVENTF_LEFTUP = 0x0004;
     private const uint MOUSEEVENTF_RIGHTDOWN = 0x0008;
