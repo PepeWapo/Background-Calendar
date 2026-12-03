@@ -22,6 +22,12 @@ internal sealed class BarraDeWindows : IDisposable
 {
     private static readonly string[] Clases = ["Shell_TrayWnd", "Shell_SecondaryTrayWnd"];
 
+    /// <summary>
+    /// La bandeja propia muestra la barra un instante para clickear sus íconos:
+    /// mientras tanto el vigilante no la esconde.
+    /// </summary>
+    internal static volatile bool Prestada;
+
     private readonly DispatcherTimer _vigilante = new() { Interval = TimeSpan.FromMilliseconds(300) };
     private readonly uint _estadoOriginal;
     private bool _liberada;
@@ -40,6 +46,9 @@ internal sealed class BarraDeWindows : IDisposable
     {
         if ((LeerEstado() & ABS_AUTOHIDE) == 0)
             EscribirEstado(_estadoOriginal | ABS_AUTOHIDE);
+
+        if (Prestada)
+            return;
 
         foreach (var clase in Clases)
         {

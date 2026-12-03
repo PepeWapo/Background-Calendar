@@ -82,30 +82,48 @@ internal static class BandejaDelSistema
     /// </remarks>
     public static async Task Click(IconoDeBandeja icono, bool derecho, IntPtr encima)
     {
+        if (!GetCursorPos(out var anterior))
+            return;
+
+        // La ventana que contiene la barra del ícono: el desborde o la barra de
+        // Windows misma. Las dos están escondidas y se las muestra un instante.
+        var desborde = FindWindow(icono.EnLaBarra ? "Shell_TrayWnd" : "NotifyIconOverflowWindow", null);
+        if (desborde == IntPtr.Zero)
+            return;
+
+        if (!icono.EnLaBarra)
+            DarleTamanio(desborde, icono.Toolbar);
+
         var rect = RectDelBoton(icono);
-        if (rect is null || !GetCursorPos(out var anterior))
+        if (rect is null)
             return;
 
         var centro = new Punto { X = (rect.Value.Left + rect.Value.Right) / 2, Y = (rect.Value.Top + rect.Value.Bottom) / 2 };
-        var desborde = icono.EnLaBarra ? IntPtr.Zero : FindWindow("NotifyIconOverflowWindow", null);
 
-        var estiloOriginal = desborde != IntPtr.Zero ? GetWindowLongPtr(desborde, GWL_EXSTYLE) : IntPtr.Zero;
+        var estiloOriginal = GetWindowLongPtr(desborde, GWL_EXSTYLE);
+        GetWindowRect(desborde, out var posicionOriginal);
         var estiloDeEncima = GetWindowLongPtr(encima, GWL_EXSTYLE);
 
         try
         {
+            BarraDeWindows.Prestada = true;
             SetWindowLongPtr(encima, GWL_EXSTYLE, (IntPtr)((long)estiloDeEncima | WS_EX_TRANSPARENT));
 
-            if (desborde != IntPtr.Zero)
-            {
-                Transparentar(desborde, estiloOriginal);
-                MostrarBajoElCursor(desborde, icono.Toolbar, centro, anterior);
-            }
+            Transparentar(desborde, estiloOriginal);
+            MostrarBajoElCursor(desborde, icono.Toolbar, centro, anterior);
 
             await Task.Delay(60);
 
+            // El topmost no se aplica en el primer SetWindowPos sobre un desborde
+            // recién mostrado: sin él queda detrás de las ventanas normales y el
+            // click cae sobre lo que haya debajo.
+            SetWindowPos(desborde, HWND_TOP, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE);
+            SetWindowPos(desborde, HWND_TOPMOST, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE);
+
             var punto = centro;
-            if (!ClientToScreen(icono.Toolbar, ref punto) || WindowFromPoint(punto) != icono.Toolbar)
+            var okc = ClientToScreen(icono.Toolbar, ref punto);
+            var enPunto = WindowFromPoint(punto);
+            if (!okc || enPunto != icono.Toolbar)
                 return;
 
             SetCursorPos(punto.X, punto.Y);
@@ -124,14 +142,33 @@ internal static class BandejaDelSistema
         {
             SetWindowLongPtr(encima, GWL_EXSTYLE, estiloDeEncima);
 
-            if (desborde != IntPtr.Zero)
-            {
-                // El estilo se restaura ya escondido: si no, el panel de
-                // Windows quedaría invisible también fuera de la agenda.
-                ShowWindow(desborde, SW_HIDE);
-                SetWindowLongPtr(desborde, GWL_EXSTYLE, estiloOriginal);
-            }
+            // El estilo se restaura ya escondido: si no, el panel de
+            // Windows quedaría invisible también fuera de la agenda.
+            ShowWindow(desborde, SW_HIDE);
+            SetWindowLongPtr(desborde, GWL_EXSTYLE, estiloOriginal);
+            SetWindowPos(desborde, IntPtr.Zero, posicionOriginal.Left, posicionOriginal.Top, 0, 0,
+                SWP_NOSIZE | SWP_NOZORDER | SWP_NOACTIVATE);
+            BarraDeWindows.Prestada = false;
         }
+    }
+
+    /// <summary>
+    /// Windows recién le da tamaño al desborde cuando alguien lo abre. Con la
+    /// barra escondida eso no pasa (por ejemplo tras reiniciar Explorer) y queda
+    /// de 0x0: ningún punto cae sobre su barra y el click se descartaba sin avisar.
+    /// </summary>
+    private static void DarleTamanio(IntPtr desborde, IntPtr toolbar)
+    {
+        // Sin WS_VISIBLE en la barra, el desborde visible deja pasar los clicks.
+        ShowWindow(toolbar, SW_SHOWNA);
+
+        if (!GetWindowRect(desborde, out var ventana) || ventana.Right - ventana.Left >= TamanioMinimoDelDesborde)
+            return;
+
+        SetWindowPos(desborde, IntPtr.Zero, 0, 0, TamanioMinimoDelDesborde, TamanioMinimoDelDesborde,
+            SWP_NOMOVE | SWP_NOZORDER | SWP_NOACTIVATE);
+        SetWindowPos(toolbar, IntPtr.Zero, 0, 0, TamanioMinimoDelDesborde, TamanioMinimoDelDesborde,
+            SWP_NOMOVE | SWP_NOZORDER | SWP_NOACTIVATE);
     }
 
     private static void Transparentar(IntPtr ventana, IntPtr estilo)
@@ -396,10 +433,15 @@ internal static class BandejaDelSistema
     private const byte TBSTATE_HIDDEN = 0x08;
 
     private static readonly IntPtr HWND_TOPMOST = -1;
+    private static readonly IntPtr HWND_TOP = IntPtr.Zero;
     private const uint SWP_NOSIZE = 0x0001;
+    private const uint SWP_NOMOVE = 0x0002;
+    private const uint SWP_NOZORDER = 0x0004;
+    private const int TamanioMinimoDelDesborde = 400;
     private const uint SWP_NOACTIVATE = 0x0010;
     private const uint SWP_SHOWWINDOW = 0x0040;
     private const int SW_HIDE = 0;
+    private const int SW_SHOWNA = 8;
     private const int GWL_EXSTYLE = -20;
     private const long WS_EX_LAYERED = 0x00080000;
     private const long WS_EX_TRANSPARENT = 0x00000020;
